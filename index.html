@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Thirty practical web, mobile, AI and automation applications by David Adewuyi.">
+  <title>Optimus 30 Apps</title>
+  <link rel="stylesheet" href="/packages/workspace/styles.css">
+</head>
+<body>
+  <main class="catalog-shell">
+    <header class="catalog-hero">
+      <span class="eyebrow">Optimus Solution · Application portfolio</span>
+      <h1>30 practical products.<br><span>Six working MVPs in release 0.1.</span></h1>
+      <p>Web, mobile, AI and automation products designed around real operational problems. Every item is clearly labelled as functional or planned.</p>
+      <div class="hero-actions">
+        <a class="button primary" href="/apps/optimusflow/">Open OptimusFlow</a>
+        <a class="button secondary" href="https://github.com/harmlessone">GitHub profile</a>
+      </div>
+    </header>
+    <section class="catalog-section">
+      <div class="section-heading">
+        <div><span class="eyebrow">Release 0.1</span><h2>Functional applications</h2></div>
+        <span class="pill">Runs locally · no account needed</span>
+      </div>
+      <div id="app-grid" class="app-grid"></div>
+    </section>
+    <section class="catalog-section compact">
+      <span class="eyebrow">Roadmap</span>
+      <h2>Twenty-four additional product specifications</h2>
+      <p class="section-copy">The complete catalog includes scope, users, core workflows, data models and production requirements for every planned product.</p>
+      <a class="text-link" href="/docs/PRODUCT_CATALOG.md">Read the product catalog →</a>
+    </section>
+  </main>
+  <script type="module">
+    const apps = [
+      ['OptimusFlow','Client project portal','Coordinate projects, owners, budgets and delivery deadlines.','optimusflow','OF'],
+      ['InvoicePilot','Invoice operations','Track invoices, due dates, amounts and payment status.','invoicepilot','IP'],
+      ['ClinicDesk AI','Appointment operations','Manage service requests, urgency and appointment status.','clinicdesk-ai','CD'],
+      ['FieldOps Mobile','Field work management','Capture assignments, priorities and job completion on mobile.','fieldops-mobile','FO'],
+      ['VoiceAgent QA','Voice AI quality','Review call outcomes, QA scores and recurring issues.','voiceagent-qa','VQ'],
+      ['WebhookLab','Developer tooling','Validate payloads and record webhook responses and latency.','webhooklab','WL']
+    ];
+    document.querySelector('#app-grid').innerHTML = apps.map(([name,type,copy,slug,initials]) => `
+      <article class="app-card">
+        <div class="app-icon">${initials}</div>
+        <div><span class="app-type">${type}</span><h3>${name}</h3><p>${copy}</p></div>
+        <a class="text-link" href="/apps/${slug}/">Launch MVP →</a>
+      </article>`).join('');
+  </script>
+</body>
+</html>
