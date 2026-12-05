@@ -1,5 +1,7 @@
 name: AI ML experiments
 on:
+  push:
+    paths: ['.github/workflows/ai-ml-experiments.yml']
   workflow_dispatch:
     inputs:
       experiment:
@@ -9,6 +11,10 @@ on:
         options: [ml, rag, lora]
 jobs:
   execute:
+    strategy:
+      fail-fast: false
+      matrix:
+        experiment: ${{ fromJSON(github.event_name == 'workflow_dispatch' && format('["{0}"]', inputs.experiment) || '["ml","rag","lora"]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
@@ -19,18 +25,18 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - if: inputs.experiment == 'ml'
+      - if: matrix.experiment == 'ml'
         working-directory: ai-ml/ml-prediction
         run: |
           pip install -r requirements.txt
           python benchmark.py > report.json
-      - if: inputs.experiment == 'rag'
+      - if: matrix.experiment == 'rag'
         working-directory: ai-ml/rag
         run: |
           pip install -r requirements.txt
           python persistent.py --ingest docs
           python app.py --evaluate > report.json
-      - if: inputs.experiment == 'lora'
+      - if: matrix.experiment == 'lora'
         working-directory: ai-ml/lora
         run: |
           pip install torch --index-url https://download.pytorch.org/whl/cpu
@@ -38,7 +44,7 @@ jobs:
           python experiment.py
       - uses: actions/upload-artifact@v4
         with:
-          name: experiment-${{ inputs.experiment }}
+          name: experiment-${{ matrix.experiment }}
           path: |
             ai-ml/**/report.json
             ai-ml/ml-prediction/model.joblib
