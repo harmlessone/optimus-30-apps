@@ -1,0 +1,47 @@
+name: AI ML experiments
+on:
+  workflow_dispatch:
+    inputs:
+      experiment:
+        description: Experiment to execute
+        required: true
+        type: choice
+        options: [ml, rag, lora]
+jobs:
+  execute:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - if: inputs.experiment == 'ml'
+        working-directory: ai-ml/ml-prediction
+        run: |
+          pip install -r requirements.txt
+          python benchmark.py > report.json
+      - if: inputs.experiment == 'rag'
+        working-directory: ai-ml/rag
+        run: |
+          pip install -r requirements.txt
+          python persistent.py --ingest docs
+          python app.py --evaluate > report.json
+      - if: inputs.experiment == 'lora'
+        working-directory: ai-ml/lora
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements.txt
+          python experiment.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: experiment-${{ inputs.experiment }}
+          path: |
+            ai-ml/**/report.json
+            ai-ml/ml-prediction/model.joblib
+            ai-ml/lora/adapter/
+            ai-ml/rag/vectors.db
+          if-no-files-found: error
