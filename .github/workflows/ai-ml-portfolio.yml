@@ -1,0 +1,24 @@
+name: AI ML portfolio
+on:
+  push:
+    paths: ['ai-ml/**', '.github/workflows/ai-ml-portfolio.yml']
+  pull_request:
+    paths: ['ai-ml/**', '.github/workflows/ai-ml-portfolio.yml']
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [rag, ml-prediction, lora]
+    defaults:
+      run:
+        working-directory: ai-ml/${{ matrix.project }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - run: python -m compileall -q .
+      - run: python -m pytest -q
